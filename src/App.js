@@ -1,23 +1,62 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useEffect, useState } from "react";
 
 function App() {
+  const [tasks, setTasks] = useState([]);
+  const [title, setTitle] = useState([]);
+
+  useEffect(() => {
+    ;loadTasks();
+  }, []);
+  
+
+
+  function loadTasks() {
+    fetch("http://localhost:8081/api/tasks")
+    .then((res) => res.json())
+    .then((data) => setTasks(data))
+  }
+
+  function addTasks() {
+    fetch("http://localhost:8081/api/tasks", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        title: title,
+        description: "",
+        completed: false,
+      }),
+    })
+
+    .then(() => {
+      setTitle("");
+      loadTasks(); //reload list
+    });
+  }
+
+
+  
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div style={{ padding: "100px" }}>
+      <h1>TaskFlow Pro Max</h1>
+
+      <input 
+      type="text"
+      placeholder="New task title" value={title} 
+      onChange={(e) => setTitle(e.target.value)}
+      />
+
+      <button onClick={addTasks}>Add Task</button>
+
+
+      <ul>
+        {tasks.map((task) => (
+          <li hey={task.id}>
+            {task.title}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
